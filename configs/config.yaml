@@ -1,0 +1,4 @@
+start_url: "https://golang.org"
+max_depth: 2
+max_pages: 10
+db_path: "data/"

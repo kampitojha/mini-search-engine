@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Mini Search Engine</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; background: #f8f9fa; }
+    h1 { color: #333; }
+    form { margin-bottom: 20px; }
+    input[type=text] { padding: 8px; width: 300px; }
+    button { padding: 8px 16px; }
+    .result { background: #fff; border-radius: 6px; box-shadow: 0 1px 4px #ccc; margin-top: 10px; padding: 10px; }
+    .result a { color: #007bff; text-decoration: none; }
+    .result a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <h1>Mini Search Engine</h1>
+  <form method="GET" action="/search">
+    <input type="text" name="q" value="{{.Query}}" placeholder="Search..." />
+    <button type="submit">Search</button>
+  </form>
+
+  {{if .Results}}
+    <p>{{len .Results}} results found</p>
+    {{range .Results}}
+      <div class="result">
+        <a href="{{.Doc.URL}}"><strong>{{.Doc.Title}}</strong></a>
+        <p>{{.Doc.Snippet}}</p>
+      </div>
+    {{end}}
+  {{else}}
+    <p>No results found.</p>
+  {{end}}
+</body>
+</html>

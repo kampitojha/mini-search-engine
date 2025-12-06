@@ -1,0 +1,14 @@
+# BadgerDB data, indexes, etc.
+data/
+
+# Binaries / builds
+bin/
+*.exe
+
+# Logs
+*.log
+
+# VS Code + local tools
+.vscode/
+.idea/
+*.sonarqube/
