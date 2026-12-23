@@ -1,26 +1,51 @@
 # Mini Search Engine
 
-A simple search engine project in Go using Gin, with crawling, indexing, and search capabilities.
+A small search engine written from scratch in Go: it fetches a page, builds an inverted index from the text, and answers queries from a web page.
 
-## Features
-- In-memory and persistent indexing (BadgerDB)
-- Simple web UI
-- Crawler for web pages (single and concurrent)
-- Search API and HTML page
-- Stats and debug routes
+![Search page showing one result for "javascript runtime"](docs/screenshot.png)
 
-## Getting Started
-1. Install Go (1.22+ recommended)
-2. Run `go mod tidy` in the project root
-3. Start the server:
-   ```sh
-   go run cmd/server/main.go
-   ```
-4. Visit:
-   - `http://localhost:8080/health` (server status)
-   - `http://localhost:8080/search` (search UI)
-   - `http://localhost:8080/stats` (stats)
-   - `http://localhost:8080/debug/docs` (debug docs)
+*Here the start URL was set to nodejs.org. By default it is golang.org.*
 
-## Folder Structure
-See roadmap in `Crawler Engine.md` for details.
+## How it works
+
+1. **Crawl.** On start, the server downloads one page and pulls out its title and text by walking the HTML tree.
+2. **Index.** The text is lowercased, stripped to letters, and split into words. Common words like "the" and "of" are dropped. Each word then maps to the documents that contain it.
+3. **Search.** Each query word is looked up in that map, and every match adds to a document's score.
+
+## Run it
+
+You need Go 1.23 or newer.
+
+```sh
+git clone https://github.com/kampitojha/mini-search-engine.git
+cd mini-search-engine
+go run ./cmd/server
+```
+
+Then open http://localhost:8080/search.
+
+| Route | What it returns |
+| --- | --- |
+| `/search?q=go` | The search page with results |
+| `/stats` | Number of documents and distinct terms |
+| `/debug/docs` | Everything in the index, as JSON |
+| `/health` | `ok` |
+
+To index a different page, change the URL passed to `NewCrawler` in `cmd/server/main.go`.
+
+## Not done yet
+
+- It indexes a single page. The concurrent crawler in `internal/crawler` is a sketch: its parsing and link extraction are still stubs.
+- The BadgerDB storage in `internal/index` is written but not connected, so the index lives in memory and is rebuilt on every start.
+- Results are scored but not sorted, and snippets are empty.
+- `configs/config.yaml` is not read yet.
+
+## Code
+
+```
+cmd/server        HTTP server and routes (Gin)
+internal/crawler  Fetching and parsing pages
+internal/index    Tokenizer, inverted index, BadgerDB storage
+internal/search   Query scoring
+web/templates     Search page
+```
