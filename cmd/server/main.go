@@ -26,7 +26,6 @@ func main() {
 	})
 
 	// Initialize indexer and search engine
-	indexer = index.NewIndexer()
 	r.GET("/debug/docs", func(c *gin.Context) {
 		c.JSON(200, indexer.Docs)
 	})
